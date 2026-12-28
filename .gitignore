@@ -1,0 +1,6 @@
+.venv/
+.env
+uploads/
+app.db
+chroma/
+__pycache__/
