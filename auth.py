@@ -3,6 +3,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 
+
 def require_login():
     load_dotenv()
     if "role" not in st.session_state:

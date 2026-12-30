@@ -1,6 +1,9 @@
 .venv/
 .env
 uploads/
-app.db
+*.db
 chroma/
+ocr_cache/
 __pycache__/
+sample.pdf
+test_contracts/

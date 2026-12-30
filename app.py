@@ -1,125 +1,93 @@
-# import os
-# from datetime import date
-# import streamlit as st
-# from db import exists, save, list_obligations, review
-# from extract import extract
-# from classify import classify_and_save, list_documents
-# from auth import require_login
-# if require_login() != "reviewer":
-#     st.warning("Only reviewers can upload and approve.")
-#     st.stop()
-# st.title("Contract Obligation Review")
-
-# file = st.file_uploader("Upload a service agreement", type="pdf")
-# if file and st.button("Extract obligations"):
-#     name = os.path.basename(file.name)
-#     if exists(name):
-#         st.warning("A document with this name is already loaded.")
-#     else:
-#         os.makedirs("uploads", exist_ok=True)
-#         path = os.path.join("uploads", name)
-#         with open(path, "wb") as f:
-#             f.write(file.getbuffer())
-#         with st.spinner("Reading..."):
-#             st.success(f"{save(name, extract(path))} suggestions found")
-#             classify_and_save(path, name)
-
-# st.header("Pending review")
-# for o in list_obligations("pending"):
-#     i = o["id"]
-#     with st.form(f"form{i}"):
-#         st.caption(f"{o['document']}, page {o['page']} | {o['party']} | "
-#                    f"deadline: {o['deadline_text']}")
-#         st.info(o["quote"])
-#         if not o["verified"]:
-#             st.error("Quote not found on this page. Check the document.")
-#         action = st.text_input("Action", o["action"], key=f"a{i}")
-#         owner = st.text_input("Owner", key=f"o{i}")
-#         saved = date.fromisoformat(o["due_date"]) if o["due_date"] else None
-#         due = st.date_input("Due date (blank = needs review)", saved, key=f"d{i}")
-#         freq = st.selectbox("Frequency", ["Once", "Monthly", "Quarterly", "Yearly", "On event"], key=f"f{i}")
-#         evidence = st.text_input("Evidence required", key=f"e{i}")
-#         approve = st.form_submit_button("Approve")
-#         reject = st.form_submit_button("Reject")
-
-#     if approve and not owner.strip():
-#         st.error("Enter an owner before approving.")
-#     elif approve or reject:
-#         review(i, "approved" if approve else "rejected", action, owner.strip(),
-#                due.isoformat() if due else None, freq, evidence)
-#         st.rerun()
-
-# st.header("Approved tasks")
-# st.dataframe(list_obligations("approved"))
-# st.header("Documents")
-# st.dataframe(list_documents())
-
-import os
 from datetime import date
-import pythoncom
+
 import streamlit as st
-from docx2pdf import convert
+
 from auth import require_login
-from classify import classify_and_save, list_documents
-from db import exists, save, list_obligations, review
-from extract import extract
+from db import list_documents, list_obligations, review
+from pipeline import delete, is_loaded, process, same_name
+from rag import index_document
+from ui import check_badge, choose_workspace, date_badge
 
 if require_login() != "reviewer":
     st.warning("Only reviewers can upload and approve.")
     st.stop()
+workspace = choose_workspace("reviewer")
 
 st.title("Contract Obligation Review")
+st.caption(f"Workspace: {workspace}")
 
-file = st.file_uploader("Upload a service agreement", type=["pdf", "docx"])
-if file and st.button("Extract obligations"):
-    original = os.path.basename(file.name)
-    stem, ext = os.path.splitext(original)
-    name = stem + ".pdf"
-    if exists(name):
-        st.warning("A document with this name is already loaded.")
+file = st.file_uploader("Upload a service agreement or statement of work", type=["pdf", "docx"])
+version_of, undecided = None, False
+if file:
+    names = same_name(workspace, file.name)
+    if names and not is_loaded(workspace, file.getvalue()):
+        separate = "A different document"
+        options = {f"A new version of {n}": n for n in names}
+        choice = st.radio("A file with this name is already here, with different content. What is this one?",
+                          [*options, separate], index=None, key=f"kind-{workspace}-{file.file_id}")
+        version_of, undecided = options.get(choice), choice is None
+if file and st.button("Extract obligations", disabled=undecided):
+    try:
+        with st.spinner("Reading..."):
+            message, saved = process(workspace, file.name, file.getvalue(), version_of)
+            (st.success if saved else st.warning)(message)
+    except Exception as e:
+        st.error(f"Processing failed: {e}")
     else:
-        os.makedirs("uploads", exist_ok=True)
-        path = os.path.abspath(os.path.join("uploads", name))
-        source = os.path.abspath(os.path.join("uploads", original))
-        with open(source, "wb") as f:
-            f.write(file.getbuffer())
-        try:
-            with st.spinner("Reading..."):
-                if ext.lower() == ".docx":
-                    pythoncom.CoInitialize()   # lets Streamlit control Word
-                    convert(source, path)
-                st.success(f"{save(name, extract(path))} suggestions found")
-                classify_and_save(path, name)
-        except Exception as e:
-            st.error(f"Processing failed: {e}")
+        if saved:
+            try:
+                for doc in list_documents(workspace):
+                    index_document(doc)
+            except Exception as e:
+                st.warning(f"Saved, but search indexing failed and will be retried on the Ask page: {e}")
 
 st.header("Pending review")
-for o in list_obligations("pending"):
+for o in list_obligations(workspace, "pending"):
     i = o["id"]
     with st.form(f"form{i}"):
-        st.caption(f"{o['document']}, page {o['page']} | {o['party']} | "
-                   f"deadline: {o['deadline_text']}")
+        pages = f"page {o['page']}" if o["end_page"] == o["page"] else f"pages {o['page']}-{o['end_page']}"
+        st.caption(f"{o['document']} (v{o['version']}), {pages} | {o['clause_type']} | "
+                   f"{o['party']} | deadline: {o['deadline_text']}")
+        date_badge(o)
+        check_badge(o)
+        if o["version"] < o["latest_version"]:
+            st.warning("A newer version of this document has been uploaded.")
         st.info(o["quote"])
-        if not o["verified"]:
-            st.error("Quote not found on this page. Check the document.")
         action = st.text_input("Action", o["action"], key=f"a{i}")
-        owner = st.text_input("Owner", key=f"o{i}")
-        saved = date.fromisoformat(o["due_date"]) if o["due_date"] else None
-        due = st.date_input("Due date (blank = needs review)", saved, key=f"d{i}")
-        freq = st.selectbox("Frequency", ["Once", "Monthly", "Quarterly", "Yearly", "On event"], key=f"f{i}")
+        owner = st.text_input("Owner (blank = unassigned)", key=f"o{i}")
+        saved_date = date.fromisoformat(o["due_date"]) if o["due_date"] else None
+        due = st.date_input("Due date (blank = needs review)", saved_date, key=f"d{i}")
+        options = ["Once", "Monthly", "Quarterly", "Yearly", "On event"]
+        freq = st.selectbox("Frequency", options,
+                            index=options.index(o["frequency"] or "Once"), key=f"f{i}")
         evidence = st.text_input("Evidence required", key=f"e{i}")
         approve = st.form_submit_button("Approve")
         reject = st.form_submit_button("Reject")
 
-    if approve and not owner.strip():
-        st.error("Enter an owner before approving.")
-    elif approve or reject:
+    if approve or reject:
         review(i, "approved" if approve else "rejected", action, owner.strip(),
                due.isoformat() if due else None, freq, evidence)
         st.rerun()
 
 st.header("Approved tasks")
-st.dataframe(list_obligations("approved"))
+st.dataframe(list_obligations(workspace, "approved"), hide_index=True)
 
 st.header("Documents")
-st.dataframe(list_documents())
+st.dataframe(list_documents(workspace), hide_index=True,
+             column_order=["name", "version", "type", "parties", "effective_date"])
+
+docs = {f"{d['name']} (v{d['version']})": d for d in list_documents(workspace)}
+if docs:
+    with st.expander("Delete a document"):
+        with st.form("delete", clear_on_submit=True):
+            choice = st.selectbox("Document", list(docs))
+            sure = st.checkbox("Also delete its suggestions and tasks. This cannot be undone.")
+            if st.form_submit_button("Delete"):
+                if not sure:
+                    st.error("Tick the box to confirm.")
+                else:
+                    try:
+                        delete(docs[choice])
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Could not delete: {e}")

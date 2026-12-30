@@ -14,9 +14,27 @@ ANSWERS = {
         "confidential": None,
         "45 days": None,
         "final system": "2027-06-30",
-        "60 days before": None,
+        "60 days before": "2027-11-01",
+    },
+    "split_test.pdf": {
+        "monthly status report": None,
+        "security audit report": "2027-04-20",
+    },
+    "sow.pdf": {
+        "wireframes by": "2027-03-05",
+        "working dashboard": "2027-04-30",
+        "40 percent": None,
+        "email support": None,
+    },
+    "rules.pdf": {
+        "client data": None,
+        "security breach": None,
+        "setup fee": "2027-03-10",
     },
 }
+
+# Obligations that should be suggested as repeating
+MONTHLY = ["status report"]
 
 for name, expected in ANSWERS.items():
     results = extract(name)
@@ -37,3 +55,4 @@ for name, expected in ANSWERS.items():
     print(f"  Missed: {sorted(set(expected) - found)}")
     print(f"  False positives: {extra}")
     print(f"  Wrong dates: {wrong_dates}")
+    print(f"  Missed 'Monthly': {[r['action'] for r in results if any(m in clean(r['quote']) for m in MONTHLY) and r['frequency'] != 'Monthly']}")

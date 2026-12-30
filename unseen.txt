@@ -1,0 +1,48 @@
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+gemini-3.5-flash-lite failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}. Waiting 2s...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+gemini-3.5-flash-lite failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}. Waiting 2s...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+gemini-3.5-flash-lite failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}. Waiting 2s...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+Calling gemini-3.5-flash-lite...
+1 Integrity | act as principal underwriter for the distribution of the Shares covered by the registration statement, prospectus, and statement of additional information then in effect of the Fund | None | Once | True
+1 Integrity | use its best efforts to solicit orders for the sale of the Shares at the public offering price and undertake advertising and promotion | None | Once | True
+1 Integrity | order Shares from the Fund only to the extent that it shall have received purchase orders therefore | None | On event | True
+1 Integrity | comply with all applicable laws, rules, and regulations in all activities as underwriter | None | Once | True
+1 Integrity | provide one or more persons during normal business hours to respond to telephone questions concerning the Fund | None | Once | True
+1 None | ensure Shares sold to dealers are for resale only at the public offering price(s) | None | Once | True
+2 The Fund | The Fund shall pay Integrity any distribution and/or service fees applicable to the Shares as authorized by the Shareholder Services Plan. | None | On event | True
+2 Integrity | Integrity will bear all expenses in connection with the performance of its services and the incurring of distribution expenses under this Agreement. | None | Once | True
+3 Integrity | prepare and deliver reports to the Treasurer of the Fund and to the Investment Adviser on a regular, at least quarterly, basis, showing the distribution expenses incurred pursuant to this Agreement and the Plan and the purposes therefore, as well as any supplemental reports as the Trustees, from time to time, may reasonably request | None | Quarterly | True
+3 The Fund | execute any and all documents, to furnish any and all information, and to take any other actions that may be reasonably necessary in connection with the qualification of the Shares for sale in those states that Integrity may designate | None | On event | True
+3 The Fund | furnish from time to time, for use in connection with the sale of the Shares, such information reports with respect to the Fund and its Shares as Integrity may reasonably request, all of which shall be signed by one or more of the Fund’s duly authorized officers | None | On event | True
+3 The Fund | furnish Integrity upon request with annual audits of the Fund’s books and accounts made by independent public accountants regularly retained by the Fund | None | On event | True
+3 The Fund | furnish Integrity upon request with semi-annual unaudited financial statements pertaining to the Fund | None | On event | True
+3 The Fund | furnish Integrity upon request with quarterly earnings statements prepared by the Fund | None | On event | True
+3 The Fund | furnish Integrity upon request with a monthly itemized list of the securities in the portfolio of the Fund | None | On event | True
+3 The Fund | furnish Integrity upon request with monthly balance sheets as soon as practicable after the end of each month | None | On event | True
+3 The Fund | furnish Integrity upon request with from time to time such additional information regarding the Fund’s financial condition as Integrity may reasonably request | None | On event | True
+3 The Fund | pay to Integrity, as set forth in the Registration Statement, any distribution and service fee authorized by the Plan | None | On event | True
+3 Integrity | terminate this Agreement if the Fund shall not propose such amendment or amendments and/or supplement or supplements within fifteen days after receipt by the Fund of a written request from Integrity to do so | None | On event | True
+3 The Fund | not file any amendment to any registration statement or supplement to any prospectus or statement of additional information without giving Integrity reasonable notice thereof in advance | None | On event | True
+4 The Fund | Indemnify, defend, and hold Integrity and its officers, governors, and controlling persons harmless from claims, demands, liabilities, and expenses arising out of untrue statements, alleged untrue statements, omissions, or alleged omissions in registration statements, prospectuses, or statements of additional information. | None | Once | True
+4 The Fund | Notify Integrity of the commencement of any litigation or proceedings against the Fund or any of its officers or trustees in connection with the issuance and sale of any Shares. | None | On event | True
+5 Integrity | indemnify, defend, and hold the Fund, its several officers and trustees, and any person who controls the Fund free and harmless from and against claims, demands, liabilities, and expenses | None | On event | True
+5 Integrity | be notified of any action brought against the Fund, its officers or trustees, or any such controlling person by letter or telegram within ten days after the summons or other first legal process shall have been served | None | On event | True
+5 Integrity | notify the Fund promptly of the commencement of any litigation or proceedings against Integrity or any of its officers or governors in connection with the issuance and sale of any Shares | None | On event | True
+6 indemnifying party | participate in and assume the defense of the action | None | On event | True
+6 indemnifying party | not be liable for legal or other expenses subsequently incurred by the indemnified party | None | On event | True
+6 Integrity or the Fund | not offer any of the Shares if the effectiveness of the registration statement is suspended or current prospectus is not on file | None | On event | True
+6 The Fund | advise Integrity immediately in writing of SEC requests, stop orders, events making statements untrue, or SEC actions | None | On event | True
+6 Integrity | terminate agreement on 90 days written notice | None | Once | False
+7 None | continue automatically for successive annual periods provided continuance is specifically approved | 2022-01-18 | Yearly | True
+7 Qualified Trustees or majority of outstanding voting securities of the Fund | terminate agreement on 60 days written notice | None | Once | True
+7 Integrity | terminate agreement on 90 days written notice | None | Once | True
+7 None | terminate automatically in the event of its assignment | None | On event | True
