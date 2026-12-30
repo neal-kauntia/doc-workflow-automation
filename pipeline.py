@@ -48,23 +48,34 @@ def process(workspace, filename, data, version_of=None):
     ext = os.path.splitext(name)[1].lower()
     source = os.path.abspath(os.path.join("uploads", document_id + ext))
     path = os.path.abspath(os.path.join("uploads", document_id + ".pdf"))
-    with open(source, "wb") as f:
-        f.write(data)
-    if ext == ".docx":
-        docx_to_pdf(source, path)
+    try:
+        with open(source, "wb") as f:
+            f.write(data)
+        if ext == ".docx":
+            docx_to_pdf(source, path)
 
-    items = extract(path)
-    info = classify(path)
-    version = save_document(workspace, name, sha256, path, info, items, document_id)
+        items = extract(path)
+        info = classify(path)
+        version = save_document(workspace, name, sha256, path, info, items, document_id)
+    except Exception:
+        discard(document_id, path)       # leave no copy of a failed upload
+        raise
     return f"{name} (v{version}): {len(items)} suggestions found.", True
+
+
+def discard(document_id, path):
+    """Remove a document's stored files and saved OCR text."""
+    try:
+        forget_ocr(path)
+    except Exception:
+        pass                             # unreadable or missing file
+    for file in glob.glob(os.path.join("uploads", document_id + ".*")):
+        os.remove(file)
 
 
 def delete(document):
     """Remove a document everywhere on this computer. The database row goes last,
     so a failed deletion can be tried again."""
     remove_document(document["id"])
-    if os.path.exists(document["path"]):
-        forget_ocr(document["path"])
-    for file in glob.glob(os.path.join("uploads", document["id"] + ".*")):
-        os.remove(file)
+    discard(document["id"], document["path"])
     delete_document(document["id"])
