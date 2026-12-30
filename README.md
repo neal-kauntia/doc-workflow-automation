@@ -53,11 +53,21 @@ flowchart TD
 | Extraction, classification, answers | `gemini-3.5-flash-lite`, with `gemini-3.8-flash` as fallback |
 | Embeddings | `gemini-embedding-2` |
 
-## Setup (Windows)
+## Setup
+
+Windows:
 
 ```
 python -m venv .venv
 .venv\Scripts\activate
+python -m pip install -r requirements.txt
+```
+
+macOS or Linux:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 

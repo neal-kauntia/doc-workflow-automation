@@ -39,6 +39,31 @@ The app made 34 suggestions. Three fall under "debatable" in the key and are lef
 
 No changes were made to the system after this run.
 
+### Sample input and output
+
+Taken from the unseen run above. Input text is from [evaluation_1.pdf](evaluation_1.pdf), and the output values are as recorded in [unseen.txt](unseen.txt).
+
+**Input, page 3, Section 1.9:**
+
+> Integrity shall prepare and deliver reports to the Treasurer of the Fund and to the Investment Adviser on a regular, at least quarterly, basis, showing the distribution expenses incurred pursuant to this Agreement and the Plan and the purposes therefore, as well as any supplemental reports as the Trustees, from time to time, may reasonably request.
+
+**Input, page 7, Section 7.1 (part):**
+
+> This Agreement shall continue until January 18, 2022, and thereafter shall continue automatically for successive annual periods ending on January 18th of each year, provided such continuance is specifically approved at least annually [...]
+
+**Output:**
+
+| Field | Suggestion from 1.9 | Suggestion from 7.1 |
+|---|---|---|
+| Page | 3 | 7 |
+| Party | Integrity | none named |
+| Action | prepare and deliver reports to the Treasurer of the Fund and to the Investment Adviser on a regular, at least quarterly, basis, showing the distribution expenses incurred pursuant to this Agreement and the Plan and the purposes therefore, as well as any supplemental reports as the Trustees, from time to time, may reasonably request | continue automatically for successive annual periods provided continuance is specifically approved |
+| Due date | none | 2022-01-18 |
+| Frequency | Quarterly | Yearly |
+| Quote found in document | yes | yes |
+
+Each suggestion stays pending until a reviewer approves it, and only then becomes a task.
+
 ## 2. Development tests (fictional documents)
 
 These were written by the team and used to improve the system, so they overstate real performance.
